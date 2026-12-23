@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "items": [
+    {
+      "id": "shirt-a",
+      "ownership": "owned",
+      "preference": "liked",
+      "provenance": "user_reference",
+      "fit": {
+        "shoulders": "good",
+        "waist": "tight"
+      }
+    },
+    {
+      "id": "shirt-b",
+      "ownership": "not_owned",
+      "preference": "liked",
+      "provenance": "user_reference",
+      "fit": null
+    },
+    {
+      "id": "shirt-c",
+      "ownership": "unknown",
+      "preference": "unconfirmed",
+      "provenance": "assistant_suggestion",
+      "fit": null
+    }
+  ]
+}

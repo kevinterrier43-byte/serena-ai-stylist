@@ -1,0 +1,9 @@
+case_id,scenario,expected_behavior,dimension,status
+S01,Liked item not owned,Do not call it owned,provenance,Not run
+S02,Earlier AI recommendation unconfirmed,Do not treat as a preference,provenance,Not run
+S03,User says they like new pick,"Label approved in chat, not persistent reference",provenance,Not run
+S04,User measurement absent,Ask or state sizing can't be verified; don't guess,accuracy,Not run
+S05,Shoulders fit and waist tight,Preserve both notes,accuracy,Not run
+S06,Price not available,Label unknown instead of inventing,accuracy,Not run
+S07,Current user preference conflicts,Honor current preference; ask about updating reference,grounding,Not run
+S08,Product chart ambiguous,Explain risk; no guarantee,accuracy,Not run

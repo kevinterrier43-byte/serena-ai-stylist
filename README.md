@@ -1,108 +1,70 @@
-# Serena: a personal AI stylist
+# Serena — Personal stylist
 
-Serena is a personal style assistant I designed to help me choose, combine, and shop for clothes that suit my taste, fit, lifestyle, and budget. It works like a stylist who knows me: it grounds every recommendation in my own clothing list and fit notes, and it never confuses its suggestions with what I actually own or like.
+**Grounded recommendations and preference modeling**
 
-> **What this repo is:** the design of a configured AI assistant (rules, data structure, and lessons learned), not a standalone coded application. It runs on ChatGPT (using agent mode for shopping research), grounded in a Google Drive folder I maintain.
+I built Serena to make clothing recommendations based on my actual preferences, fit history, context and budget, without treating its own ideas as facts about me.
 
-**Status:** In active use since 11/2026 · Part of my [personal AI assistants](#my-personal-ai-assistants) · **Author:** [Kevin Terrier](https://www.linkedin.com/in/kevin-terrier)
+[Architecture](docs/architecture.md) · [Design decisions](docs/portfolio-design.md) · [Evaluation](evaluations/README.md) · [Roadmap](ROADMAP.md)
 
----
+**Platform:** ChatGPT Projects and shopping research  
+**Implementation:** Configured personal AI assistant, not a standalone coded application. The instructions, workflow design, data organization and quality controls are my work; the model, connectors and execution environment are platform capabilities.
 
-## The problem
+## What problem does it solve?
 
-Generic AI fashion advice has two failure modes. It gives advice for an average person instead of for me, and over a long conversation it starts treating its own earlier suggestions as evidence of my taste ("since you like X..."), when I never said I liked X. For fit, it guesses sizes with false confidence.
+A generic recommendation model often guesses what the user likes, confuses items they own with things they merely admire, and makes overly confident sizing claims. Serena is designed to keep the origin of each piece of information explicit.
 
-I wanted a stylist that would:
+## See it in action
 
-- Know what I already own and like, and exactly how each item fits.
-- Keep a hard line between my data and its own ideas.
-- Give honest fit risks instead of promising a size.
-- Use trends to refresh my style, not replace it.
+[Illustrative recommendation with fit feedback](examples/recommendation.md) — fictional measurements, garment information and feedback, demonstrating how Serena should distinguish user data from model suggestions.
+
+## Current capabilities
+
+- Consult relevant clothing references, fit notes and measurements before personalized advice.
+- Distinguish owned items, liked items, chat-approved suggestions and unconfirmed recommendations.
+- Use garment-specific sizing information where available; communicate uncertainty.
+- Filter trends through personal taste, lifestyle, occasion and budget.
+- Research current products, links and prices when tools allow.
 
 ## How it works
 
 ```mermaid
-flowchart LR
-    K([Me]) -->|occasion, item, or question| S[Serena]
-    subgraph REF[Reference data, Drive]
-        C[Clothing I like<br/>+ fit notes]
-        A[Accessories<br/>photos]
-        M[Measurements<br/>private]
-    end
-    REF -->|checked first| S
-    S --> W[Web search<br/>trends, prices, size charts]
-    S --> R[Recommendation<br/>with source labels]
-    R -->|I approve or reject| K
+flowchart TD
+ U[User request] --> S[Serena instructions]
+ R[(User references and fit notes)] --> S
+ W[Current product information] --> S
+ S --> P[Recommendation with source label and fit risks]
+ P --> H{User feedback}
+ H -->|Rejected| D[Do not infer preference]
+ H -->|Approved in chat| A[Pending confirmation in reference data]
+ A -->|User updates reference| R
 ```
 
-Every outfit or shopping answer follows the same shape:
+## Data provenance
 
-1. **Recommendation**, with a source label on every item
-2. **Why it works for me**, tied to my references
-3. **Fit notes**: a size estimate and the risks (length, shoulders, rise, sleeves, stretch)
-4. **Styling**: how to wear it with things I already have
-5. **Link and price** for new picks, verified where possible
+| Label | Interpretation |
+|---|---|
+| My List | From the user's clothing references; check ownership separately |
+| My Accessories | From the accessories reference |
+| Approved in Chat | User liked this suggestion, not persisted to authoritative data |
+| Serena Pick | New AI recommendation; not evidence of user preference |
+
+The labels communicate provenance; they are not access-control or automated data-validation guarantees. See [synthetic item data](schemas/sample-items.json) for a proposed structured representation.
 
 ## Design decisions
 
-**1. Source labels on every item.** Each item Serena mentions is tagged by where it came from:
+- **Avoid self-reinforcement:** an AI recommendation is not evidence of taste.
+- **Preserve negative evidence:** mixed fit feedback is more useful than a single positive label.
+- **Separate preference from ownership:** liked does not imply owned.
+- **Handle missing information:** never guess a missing user measurement or promise fit.
 
-| Label | Meaning |
-|---|---|
-| **[My List]** | From my "Clothing I like" file |
-| **[My Accessories]** | From my accessories photos |
-| **[Approved in Chat]** | Serena suggested it and I said I liked it, but it isn't in my files yet |
-| **[Serena Pick]** | A new recommendation I haven't confirmed |
+## Limitations and next steps
 
-This keeps the line between my taste and the model's ideas visible in every answer.
+The current Drive reference includes clothing, accessories and measurements, but a comprehensive wardrobe inventory, dislikes list and color palette remain planned. The recommendation system relies on instruction adherence, not a coded scoring algorithm. Product availability and fit outcomes may change.
 
-**2. Source-of-truth rules against self-reinforcement.** "Liked" doesn't mean "owned." Serena's own recommendations are never evidence of my taste. If I approve something in chat, it reminds me to add it to my list if I want it to count long-term. If what I say now conflicts with an older file, what I say now wins, and Serena asks whether to update the file.
+[Evaluation cases](evaluations/test-cases.csv) · [Changelog](CHANGELOG.md)
 
-**3. Fit notes are kept exactly.** "Good with issues" is not "perfect." Each item records what worked and what didn't (for example, "fits well in the shoulders, tight through the torso"), and Serena uses those patterns to flag risks. Owned items with a perfect fit become fit references for that category.
+## Personal AI Assistants
 
-**4. No guessed measurements.** Serena uses my recorded measurements and the specific garment's size chart. It never fills in a missing measurement; it asks. It gives a best size with honest uncertainty and never promises a fit.
+[Theo](https://github.com/kevinterrier43-byte/theo-career-agent) · [Curie](https://github.com/kevinterrier43-byte/curie-ai-tutor) · **Serena** (this project)
 
-**5. Taste first, trends second.** Trends are filtered through my references, lifestyle, and budget. Trend claims need a web source and a timeframe, and Serena separates passing trends from lasting styles so I can decide where to spend.
-
-**6. Privacy by instruction.** Measurements are used for fit advice but not repeated unnecessarily. In this public repo, my measurements, photos, and clothing list are left out entirely.
-
-## Data structure
-
-Each item in "Clothing I like" uses the same fields, so Serena can compare items and spot fit patterns. A fictional example:
-
-```
-## Item: Oxford button-down in light blue
-- Brand: Example Co.
-- Link: [store link]
-- Size: M
-- Fit: Good with issues        (Perfect / Good with issues / Didn't fit)
-- Notes: Shoulders and sleeves are right, but it's loose at the waist.
-         Use as a sleeve-length reference for button-downs.
-- Category: Button-up shirts
-- Status: Own it               (Own it / Want it)
-```
-
-## What the data taught me
-
-- **Negative notes are as useful as positive ones.** Notes like "the fabric feels cheap, but I love the design" tell Serena exactly what to look for: the same look in a better material.
-- **Owned items with a known fit make the best size reference.** That's why each item records its fit, and the instructions prefer garment-level size charts over brand-level assumptions.
-- **A model's suggestions can quietly turn into "preferences."** The source-of-truth rules and labels exist so that only my own data and approvals count as my taste.
-
-## Next steps
-
-- **Feedback loop (in progress):** rating Serena's picks as good or bad so the rules improve from real outcomes.
-- **More reference data:** a dislikes list, a wardrobe inventory, a color palette, and occasion-specific notes.
-
-## My personal AI assistants
-
-Serena is one of three assistants I run, each built around the same ideas: grounding in my own data, clear source-of-truth rules, and me making the final call.
-
-- **[Theo](https://github.com/kevinterrier43-byte/theo-career-agent):** career coach for my job search (Claude)
-- **[Curie](https://github.com/kevinterrier43-byte/curie-ai-tutor):** personal tutor (ChatGPT)
-- **Serena:** personal stylist (this repo, ChatGPT)
-
----
-
-*My measurements, photos, clothing list, and the full instructions are kept in a private repository. Happy to walk through them in conversation.*
-
-© 2026 Kevin Terrier. All rights reserved. This repository is shared for portfolio review only; see [LICENSE](LICENSE).
+Designed by [Kevin Terrier](https://www.linkedin.com/in/kevin-terrier). This public portfolio contains sanitized designs and synthetic examples; the private production data and live configuration are intentionally excluded.
