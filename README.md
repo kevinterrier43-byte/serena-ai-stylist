@@ -143,6 +143,10 @@ This is an intentional feedback boundary: a model-generated recommendation must 
 
 [More on design trade-offs](docs/portfolio-design.md).
 
+### Human-centered design
+
+I gave Serena a name and a distinct personality so interacting with it feels more like talking with a knowledgeable personal stylist who knows my context, rather than operating a piece of software. The name is a natural way to address the assistant in conversation, including voice interactions, and helps establish a memorable product identity if Serena is generalized for other users. This is an interaction-design choice, not a separate voice-control mechanism.
+
 ## Evidence and iteration
 
 Serena started as a personal stylist in November 2026. The current configuration uses source labels, fit observations and an explicit source-of-truth policy to improve recommendations through continued personal use.
