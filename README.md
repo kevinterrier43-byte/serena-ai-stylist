@@ -32,11 +32,12 @@ Generic shopping advice often ignores personal taste, confuses items someone lik
 
 ## Data architecture and governance
 
-Serena uses a user-maintained Google Drive Reference Data layer. External product information and conversation context supplement it; they do not silently replace it.
+Serena uses a user-maintained Google Drive Reference Data layer. A distinct Operational Data layer is a planned extension for evolving feedback and recommendation history. External product information and conversation context supplement reference data; they do not silently replace it.
 
 | Data layer | Access and purpose |
 |---|---|
 | **Reference Data** | Authoritative clothing preferences, fit notes, accessory references and measurements; changes require user confirmation |
+| **Operational Data (planned)** | Intended writable layer for user-approved feedback and recommendation history; not yet a separate folder or implemented tracker |
 | **Conversation context** | Current needs and explicit feedback; a newly liked suggestion is not automatically a persistent preference |
 | **External product evidence** | Current garment details, sizing charts, pricing and availability; verify where possible and flag unknowns |
 
