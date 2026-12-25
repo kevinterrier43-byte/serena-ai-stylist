@@ -15,6 +15,8 @@ Generic shopping advice often ignores personal taste, confuses items someone lik
 
 ## See it in action
 
+[Real case study: resolving a shirt fit problem](examples/real-fit-advice.md) — actual cropped Serena output demonstrating how prior fit evidence informs a sizing-versus-cut decision.
+
 [Illustrative styling and shopping workflow](examples/recommendation.md) — a fictional request, grounded recommendation shortlist, fit assessment and feedback, with no real product listing or purchase.
 
 ## Current capabilities
@@ -169,4 +171,4 @@ A potential next step is to generalize Serena into a configurable stylist with u
 
 [Theo](https://github.com/kevinterrier43-byte/theo-career-agent) · [Curie](https://github.com/kevinterrier43-byte/curie-ai-tutor) · **Serena** (this project)
 
-Designed by [Kevin Terrier](https://www.linkedin.com/in/kevin-terrier). This public portfolio contains sanitized designs and synthetic examples; the private production data and live configuration are intentionally excluded.
+Designed by [Kevin Terrier](https://www.linkedin.com/in/kevin-terrier). This public portfolio contains sanitized designs, selected real output excerpts and synthetic examples; the private production data and live configuration are intentionally excluded.
